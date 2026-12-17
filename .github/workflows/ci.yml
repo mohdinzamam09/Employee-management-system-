@@ -1,0 +1,34 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore backend/EmsApi.Tests/EmsApi.Tests.csproj
+      - name: Build
+        run: dotnet build backend/EmsApi.Tests/EmsApi.Tests.csproj --no-restore -c Release
+      - name: Test with coverage
+        run: dotnet test backend/EmsApi.Tests/EmsApi.Tests.csproj --no-build -c Release --collect:"XPlat Code Coverage"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx ng build
+      - run: npx ng test --watch=false --browsers=ChromeHeadless
